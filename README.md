@@ -50,3 +50,7 @@ These were reviewed and left out of the table because they aren't agency program
 ## Independence
 
 This is independent work by Subsurface Risk Analytics.  It doesn't endorse any candidate, policy outcome, or product, and it takes no position on bonding levels or on any class of operator.
+
+## License
+
+MIT, covering the code and the data file.  See `LICENSE`.  The underlying agency figures are public records; cite the original sources listed above.
