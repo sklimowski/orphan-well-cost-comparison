@@ -1,0 +1,4 @@
+state,program,period_start,period_end,as_of_date,plug_only_spend_usd,closure_spend_usd,overhead_spend_usd,total_program_spend_usd,wells_plugged,sites_closed,spend_definition,count_definition,status,source_title,source_url,source_locator,notes
+AA,Test program,2025-07-01,2026-06-30,2026-09-30,1000000,1500000,250000,2000000,100,50,plug only,wells,verified,Test report,https://example.gov/a,p. 3,
+BB,Test program,2025-07-01,2026-06-30,2026-09-30,,,,,,,,,no_data,,,,No FY2026 report
+CC,Test program,2025-07-01,2026-06-30,2026-09-30,"$900,000",,,,0,,plug only,wells,inferred,Test report,https://example.gov/c,Table 2,zero wells
