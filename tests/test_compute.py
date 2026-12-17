@@ -113,36 +113,43 @@ def test_repository_data_file_loads():
     load_rows(DATA)
 
 
-# Expected values below are the per-well figures recorded in the Article 20
-# verification notes (2026-12-17), with CO FY2026 spend
-# taken from the ECMC FY2026 report, p. 5.  If the data file changes, these should
-# only change when the notes do.
+# Expected values below are the per-well figures in the Article 20 figures
+# register (data/article_20_figures_register.csv, checked 2026-12-17).  If
+# the data file changes, these should only change when the register does.
 EXPECTED = {
-    ("CO", "2026-06-30"): {"headline_cost_per_well_usd": "164749", "derived_vs_stated_gap": "0.0000"},
+    ("CO", "2026-06-30"): {"headline_cost_per_well_usd": "164749", "derived_vs_stated_gap": ""},
     ("CO", "2025-06-30"): {"headline_cost_per_well_usd": "161368"},
     ("TX", "2026-08-31"): {"plug_only_cost_per_well_usd": "62138"},
-    ("NM", "2026-06-30"): {"headline_cost_per_well_usd": "249123", "derived_vs_stated_gap": "0.0556"},
-    ("KS", "2024-11"): {"plug_only_cost_per_well_usd": "10134"},
-    ("ND", "2025"): {
+    ("NM", "2026-06-30"): {
+        "headline_cost_per_well_usd": "249123",
+        "derived_vs_stated_gap": "0.0556",
+        "plug_only_cost_per_well_usd": "",
+    },
+    ("KS", "2025-06-30"): {"plug_only_cost_per_well_usd": "10074"},
+    ("ND", "2025-11-30"): {
         "plug_only_cost_per_well_usd": "62245",
         "closure_cost_per_site_usd": "187056",
         "headline_cost_per_well_usd": "356923",
         "overhead_share": "0.0096",
     },
+    ("OK", "2025-01-07"): {"plug_only_cost_per_well_usd": "21501", "overhead_share": "0.0289"},
 }
 
 
-def test_repository_figures_match_verification_notes():
+def test_repository_figures_match_register():
     out = {(r["state"], r["period_end"]): r for r in build_output(load_rows(DATA))}
     for key, expected in EXPECTED.items():
         for col, value in expected.items():
             assert out[key][col] == value, (key, col)
 
 
-def test_louisiana_flagged_no_data():
-    out = [r for r in build_output(load_rows(DATA)) if r["state"] == "LA"]
-    assert out and all(r["status"] == "no_data" for r in out)
-    assert all(r["headline_cost_per_well_usd"] == "" for r in out)
+def test_louisiana_and_pennsylvania_carry_stated_figures_only():
+    out = {r["state"]: r for r in build_output(load_rows(DATA)) if r["state"] in ("LA", "PA")}
+    assert out["LA"]["agency_stated_cost_per_well_usd"] == "113449"
+    assert out["PA"]["agency_stated_cost_per_well_usd"] == "105000"
+    for row in out.values():
+        assert row["headline_cost_per_well_usd"] == ""
+        assert row["plug_only_cost_per_well_usd"] == ""
 
 
 def test_cli_writes_file(tmp_path):
