@@ -114,10 +114,11 @@ def test_repository_data_file_loads():
 
 
 # Expected values below are the per-well figures recorded in the Article 20
-# verification notes (2026-12-17).  If the data file changes, these should
+# verification notes (2026-12-17), with CO FY2026 spend
+# taken from the ECMC FY2026 report, p. 5.  If the data file changes, these should
 # only change when the notes do.
 EXPECTED = {
-    ("CO", "2026-06-30"): {"headline_cost_per_well_usd": "164596", "derived_vs_stated_gap": "-0.0009"},
+    ("CO", "2026-06-30"): {"headline_cost_per_well_usd": "164749", "derived_vs_stated_gap": "0.0000"},
     ("CO", "2025-06-30"): {"headline_cost_per_well_usd": "161368"},
     ("TX", "2026-08-31"): {"plug_only_cost_per_well_usd": "62138"},
     ("NM", "2026-06-30"): {"headline_cost_per_well_usd": "249123", "derived_vs_stated_gap": "0.0556"},

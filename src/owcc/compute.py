@@ -149,7 +149,10 @@ def fmt_money(value: Decimal | None) -> str:
 
 
 def fmt_share(value: Decimal | None) -> str:
-    return "" if value is None else str(value.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP))
+    if value is None:
+        return ""
+    q = value.quantize(Decimal("0.0001"), rounding=ROUND_HALF_UP)
+    return str(q.copy_abs() if q == 0 else q)  # avoid printing -0.0000
 
 
 def build_output(rows: list[dict[str, str]]) -> list[dict[str, str]]:
