@@ -3,6 +3,7 @@ name = "orphan-well-cost-comparison"
 version = "0.1.0"
 description = "Sourced comparison of state orphan-well plugging cost figures under their own definitions"
 requires-python = ">=3.13"
+license = "MIT"
 dependencies = []
 
 [project.optional-dependencies]
