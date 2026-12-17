@@ -45,6 +45,7 @@ def test_measures_from_complete_row():
             sites_closed="50",
         )
     )
+    assert m.headline_cost_per_well is None
     assert m.plug_only_cost_per_well == Decimal("10000")
     assert m.closure_cost_per_site == Decimal("30000")
     assert m.overhead_share == Decimal("0.125")
@@ -65,6 +66,8 @@ def test_zero_denominator_gives_empty_measure():
 def test_fixture_end_to_end():
     out = build_output(load_rows(FIXTURE))
     by_state = {r["state"]: r for r in out}
+    assert by_state["AA"]["headline_cost_per_well_usd"] == "20000"
+    assert by_state["AA"]["derived_vs_stated_gap"] == "0.0526"
     assert by_state["AA"]["plug_only_cost_per_well_usd"] == "10000"
     assert by_state["AA"]["closure_cost_per_site_usd"] == "30000"
     assert by_state["AA"]["overhead_share"] == "0.1250"
@@ -108,6 +111,37 @@ def test_missing_column_rejected(tmp_path):
 
 def test_repository_data_file_loads():
     load_rows(DATA)
+
+
+# Expected values below are the per-well figures recorded in the Article 20
+# verification notes (2026-12-17).  If the data file changes, these should
+# only change when the notes do.
+EXPECTED = {
+    ("CO", "2026-06-30"): {"headline_cost_per_well_usd": "164596", "derived_vs_stated_gap": "-0.0009"},
+    ("CO", "2025-06-30"): {"headline_cost_per_well_usd": "161368"},
+    ("TX", "2026-08-31"): {"plug_only_cost_per_well_usd": "62138"},
+    ("NM", "2026-06-30"): {"headline_cost_per_well_usd": "249123", "derived_vs_stated_gap": "0.0556"},
+    ("KS", "2024-11"): {"plug_only_cost_per_well_usd": "10134"},
+    ("ND", "2025"): {
+        "plug_only_cost_per_well_usd": "62245",
+        "closure_cost_per_site_usd": "187056",
+        "headline_cost_per_well_usd": "356923",
+        "overhead_share": "0.0096",
+    },
+}
+
+
+def test_repository_figures_match_verification_notes():
+    out = {(r["state"], r["period_end"]): r for r in build_output(load_rows(DATA))}
+    for key, expected in EXPECTED.items():
+        for col, value in expected.items():
+            assert out[key][col] == value, (key, col)
+
+
+def test_louisiana_flagged_no_data():
+    out = [r for r in build_output(load_rows(DATA)) if r["state"] == "LA"]
+    assert out and all(r["status"] == "no_data" for r in out)
+    assert all(r["headline_cost_per_well_usd"] == "" for r in out)
 
 
 def test_cli_writes_file(tmp_path):

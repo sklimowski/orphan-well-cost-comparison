@@ -21,6 +21,9 @@ REQUIRED_COLUMNS = (
     "period_start",
     "period_end",
     "as_of_date",
+    "source_date",
+    "reported_spend_usd",
+    "agency_stated_cost_per_well_usd",
     "plug_only_spend_usd",
     "closure_spend_usd",
     "overhead_spend_usd",
@@ -45,6 +48,9 @@ OUTPUT_COLUMNS = (
     "period_end",
     "as_of_date",
     "status",
+    "headline_cost_per_well_usd",
+    "agency_stated_cost_per_well_usd",
+    "derived_vs_stated_gap",
     "plug_only_cost_per_well_usd",
     "closure_cost_per_site_usd",
     "overhead_share",
@@ -53,11 +59,14 @@ OUTPUT_COLUMNS = (
     "source_title",
     "source_url",
     "source_locator",
+    "notes",
 )
 
 
 @dataclass(frozen=True)
 class Measures:
+    headline_cost_per_well: Decimal | None
+    derived_vs_stated_gap: Decimal | None
     plug_only_cost_per_well: Decimal | None
     closure_cost_per_site: Decimal | None
     overhead_share: Decimal | None
@@ -84,13 +93,25 @@ def safe_ratio(numerator: Decimal | None, denominator: Decimal | None) -> Decima
 
 
 def compute_measures(row: dict[str, str]) -> Measures:
+    """Compute measures from one row.
+
+    headline_cost_per_well is the agency's reported spend divided by its
+    reported well count, under whatever definition that agency uses.  It is
+    the figure most often compared across states, and the one that can't be.
+    """
+    reported = parse_amount(row["reported_spend_usd"])
+    stated = parse_amount(row["agency_stated_cost_per_well_usd"])
     plug = parse_amount(row["plug_only_spend_usd"])
     closure = parse_amount(row["closure_spend_usd"])
     overhead = parse_amount(row["overhead_spend_usd"])
     total = parse_amount(row["total_program_spend_usd"])
     wells = parse_amount(row["wells_plugged"])
     sites = parse_amount(row["sites_closed"])
+    headline = safe_ratio(reported, wells)
+    gap = None if headline is None or not stated else headline / stated - 1
     return Measures(
+        headline_cost_per_well=headline,
+        derived_vs_stated_gap=gap,
         plug_only_cost_per_well=safe_ratio(plug, wells),
         closure_cost_per_site=safe_ratio(closure, sites),
         overhead_share=safe_ratio(overhead, total),
@@ -138,6 +159,8 @@ def build_output(rows: list[dict[str, str]]) -> list[dict[str, str]]:
         out.append(
             {
                 **{c: row[c] for c in OUTPUT_COLUMNS if c in row},
+                "headline_cost_per_well_usd": fmt_money(m.headline_cost_per_well),
+                "derived_vs_stated_gap": fmt_share(m.derived_vs_stated_gap),
                 "plug_only_cost_per_well_usd": fmt_money(m.plug_only_cost_per_well),
                 "closure_cost_per_site_usd": fmt_money(m.closure_cost_per_site),
                 "overhead_share": fmt_share(m.overhead_share),
