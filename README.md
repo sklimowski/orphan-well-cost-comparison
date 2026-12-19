@@ -44,7 +44,7 @@ The rows were checked against the source documents on December 17, 2026.  The pe
 
 Louisiana and Oklahoma are reference rows.  Neither has a current program-year figure.
 
-`data/article_20_figures_register.csv` lists every figure used in Article 20 of the Subsurface Risk Analytics series on abandoned and orphaned wells, with the page or table for each.  `data/ARTICLE_20_REGISTER.md` explains its columns.
+`data/article_20_figures_register.csv` lists every figure used in Article 20 of the Subsurface Risk Analytics series on abandoned and orphaned wells, with the page or table for each.  `data/ARTICLE_20_REGISTER.md` explains its columns.  `data/ARTICLE_20_NOTES.md` holds the article's notes on the figures: discrepancies in the sources, scope limits, and choices between versions of a document.
 
 ### Not included
 

@@ -29,6 +29,8 @@ The per-well figures aren't comparable to each other, which is the subject of th
 
 Dollar amounts are nominal except Raimi and coauthors (2021), which are in 2019 dollars.
 
+The article's notes on the figures are in `ARTICLE_20_NOTES.md`.
+
 ## Independence
 
 This is independent work by Subsurface Risk Analytics.  It doesn't endorse any candidate, policy outcome, or product, and it takes no position on bonding levels or on any class of operator.
